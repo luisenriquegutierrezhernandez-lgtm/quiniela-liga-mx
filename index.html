@@ -142,11 +142,11 @@
               <option value="16">Jornada 16 (30 abr–2 may 2027)</option>
               <option value="17">Jornada 17 (7–9 may 2027)</option>
               <option value="CF_I">Cuartos de Final Ida (12–13 may)</option>
-              <option value="CF_V">Cuartos de Final Vuelta (+1 avanza · 15–16 may)</option>
+              <option value="CF_V">Cuartos de Final Vuelta (15–16 may)</option>
               <option value="SF_I">Semifinales Ida (19–20 may)</option>
-              <option value="SF_V">Semifinales Vuelta (+1 avanza · 22–23 may)</option>
+              <option value="SF_V">Semifinales Vuelta (22–23 may)</option>
               <option value="F_I">Final Ida (27 may)</option>
-              <option value="F_V">Final Vuelta (+1 campeón · 30 may)</option>
+              <option value="F_V">Final Vuelta (30 may)</option>
             </select>
           </div>
           <div class="flex items-center gap-2">
@@ -238,7 +238,7 @@
             <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Liguilla Liga A (Top 8 · Ida + Vuelta)</h3>
             <p class="text-xs text-slate-500">Cruces automáticos por posición (1° vs 8°, 2° vs 7°, 3° vs 6°, 4° vs 5°). En empate global avanza el mejor sembrado.</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Vuelta: +1 avanza</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Ida + Vuelta</span>
         </div>
         <div id="ligaABracket" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
       </div>
@@ -305,11 +305,11 @@
               <option value="16">Jornada 16</option>
               <option value="17">Jornada 17</option>
               <option value="CF_I">CF Ida</option>
-              <option value="CF_V">CF Vuelta (+1 avanza)</option>
+              <option value="CF_V">CF Vuelta</option>
               <option value="SF_I">SF Ida</option>
-              <option value="SF_V">SF Vuelta (+1 avanza)</option>
+              <option value="SF_V">SF Vuelta</option>
               <option value="F_I">Final Ida</option>
-              <option value="F_V">Final Vuelta (+1)</option>
+              <option value="F_V">Final Vuelta</option>
             </select>
           </div>
         </div>
@@ -333,20 +333,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
           <h2 class="text-sm sm:text-base font-bold text-slate-900">Control de jornadas y respaldos</h2>
-          <div class="space-y-2.5 text-xs">
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-              <span class="font-bold text-slate-800">Cerrar captura J1</span>
-              <input id="cfgLockR1" type="checkbox" class="w-4 h-4 accent-emerald-700" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-              <span class="font-bold text-slate-800">Cerrar captura J2</span>
-              <input id="cfgLockR2" type="checkbox" class="w-4 h-4 accent-emerald-700" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-              <span class="font-bold text-slate-800">Cerrar Liguilla Vuelta</span>
-              <input id="cfgLockCFV" type="checkbox" class="w-4 h-4 accent-emerald-700" />
-            </label>
-          </div>
+          <p class="text-[11px] text-slate-500">Cada partido se <strong>bloquea solo</strong> al llegar su hora de inicio (CDMX). Usa estas casillas si quieres cerrar una jornada completa manualmente:</p>
+          <div id="cfgLockRoundsGrid" class="grid grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1 text-[11px]"></div>
           <div class="pt-2 border-t border-slate-100 space-y-2">
             <p class="text-[11px] font-bold uppercase text-slate-500">PIN de Administrador</p>
             <div class="flex gap-2">
@@ -409,11 +397,11 @@
               <option value="16">Jornada 16</option>
               <option value="17">Jornada 17</option>
               <option value="CF_I">CF Ida</option>
-              <option value="CF_V">CF Vuelta (+1 avanza)</option>
+              <option value="CF_V">CF Vuelta</option>
               <option value="SF_I">SF Ida</option>
-              <option value="SF_V">SF Vuelta (+1 avanza)</option>
+              <option value="SF_V">SF Vuelta</option>
               <option value="F_I">Final Ida</option>
-              <option value="F_V">Final Vuelta (+1)</option>
+              <option value="F_V">Final Vuelta</option>
             </select>
 
               <button id="btnClearResults" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
@@ -532,11 +520,11 @@
               <option value="16">Jornada 16 (30 abr–2 may 2027)</option>
               <option value="17">Jornada 17 (7–9 may 2027)</option>
               <option value="CF_I">Cuartos de Final Ida (12–13 may)</option>
-              <option value="CF_V">Cuartos de Final Vuelta (+1 avanza · 15–16 may)</option>
+              <option value="CF_V">Cuartos de Final Vuelta (15–16 may)</option>
               <option value="SF_I">Semifinales Ida (19–20 may)</option>
-              <option value="SF_V">Semifinales Vuelta (+1 avanza · 22–23 may)</option>
+              <option value="SF_V">Semifinales Vuelta (22–23 may)</option>
               <option value="F_I">Final Ida (27 may)</option>
-              <option value="F_V">Final Vuelta (+1 campeón · 30 may)</option>
+              <option value="F_V">Final Vuelta (30 may)</option>
             </select>
             <button id="btnAddMatchRow" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
               + Agregar partido
@@ -574,7 +562,7 @@
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl border border-slate-700"></div>
 
   <script>
-    const STORAGE_KEY = 'quiniela_fs_clausura2027_v4';
+    const STORAGE_KEY = 'quiniela_fs_clausura2027_v5';
 
     const TEAM_COLORS = {
       'América': '#F59E0B', 'Atlante': '#991B1B', 'Atlas': '#DC2626', 'Atl. San Luis': '#BE123C',
@@ -2501,16 +2489,7 @@
         });
       });
 
-      // Deterministic pseudo-random sample picks for J1 so tables work out of the box
-      members.forEach((m, i) => {
-        const j1 = {};
-        MATCHES['1'].forEach((match, j) => {
-          const h = (i * 3 + j * 2 + 1) % 4;
-          const a = (i * 2 + j * 3) % 3;
-          j1[match.id] = { h, a };
-        });
-        m.picks['1'] = j1;
-      });
+      // Todos los participantes inician con pronósticos vacíos (listos para captura real)
 
       // Round-robin duels for J1 and J2 in Liga A (18 members -> 9 duels)
       const aIds = members.filter(m => m.league === 'A').map(m => m.id);
@@ -2522,11 +2501,11 @@
       // Official sample results for J1 (left populated? Better: empty or clearly editable!)
       // while showing the full roster and H2H pairings immediately.
       return {
-        config: { adminPin: '2027', lockedRounds: { '1': false, '2': false, 'CF_V': false } },
+        config: { adminPin: '2027', lockedRounds: Object.fromEntries(ALL_ROUNDS.map(rk => [rk, false])) },
         matches: JSON.parse(JSON.stringify(DEFAULT_MATCHES)),
         members,
         duels,
-        officialResults: { '1': {}, '2': {}, 'CF_V': {} },
+        officialResults: Object.fromEntries(ALL_ROUNDS.map(rk => [rk, {}])),
         adjustments: []
       };
     }
@@ -2557,7 +2536,7 @@
           if (p && Array.isArray(p.members) && p.officialResults) {
             if (!p.matches) p.matches = JSON.parse(JSON.stringify(DEFAULT_MATCHES));
             ALL_ROUNDS.forEach(rk => { if (!p.matches[rk] || (rk !== 'CF_V' && !LIG_ROUNDS.includes(rk) && p.matches[rk].length === 0)) p.matches[rk] = JSON.parse(JSON.stringify(DEFAULT_MATCHES[rk] || [])); });
-            if (!p.config) p.config = { adminPin: '2027', lockedRounds: { '1': false, '2': false, 'CF_V': false } };
+            if (!p.config) p.config = { adminPin: '2027', lockedRounds: Object.fromEntries(ALL_ROUNDS.map(rk => [rk, false])) };
             if (!p.config.adminPin) p.config.adminPin = '2027';
             p.members.forEach((m, idx) => { if (!m.pin) m.pin = String(3000 + idx); });
             return p;
@@ -2581,7 +2560,7 @@
     let chartB = null;
 
     const API_URL_KEY = 'quiniela_fs_api_url_v1';
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxXuFqL_txhbOmDGY9kS6duDbyG_24yZIvaoO_GtsOdWdbh6xpDTdBpJNbjrgeAezQ79w/exec';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxry8cEZVv9aI3VTmMLD4yvQXrMj05EzLVCbUryYo2ywYiziBdramqH5Ev33HXXAFeYmw/exec';
     function getApiUrl() {
       try { return localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL; } catch (e) { return DEFAULT_API_URL; }
     }
@@ -2967,7 +2946,7 @@
       } else if (member && member.league === 'B') {
         hint.textContent = 'Formato Liga B: suma directa a Tabla General';
       } else {
-        hint.textContent = rk === 'CF_V' ? 'Vuelta de Liguilla: +1 pt extra por clasificado' : '';
+        hint.textContent = ['CF_V','SF_V','F_V'].includes(rk) ? 'Vuelta de Liguilla: +1 pt extra si aciertas quién avanza en el global.' : '';
       }
       renderMatchesGrid();
     }
@@ -3070,7 +3049,7 @@
                   : mLocked
                     ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50 font-bold shrink-0">🔒 Iniciado</span>`
                     : m.isLeg2
-                      ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-400/50 font-bold shrink-0">Ida ${Number(m.idaHome ?? 0)}–${Number(m.idaAway ?? 0)} (+1)</span>`
+                      ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-400/50 font-bold shrink-0">Ida ${Number(m.idaHome ?? 0)}–${Number(m.idaAway ?? 0)}</span>`
                       : m.pending
                         ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold shrink-0">Por confirmar</span>`
                       : `<span class="px-2 py-0.5 rounded-md bg-slate-950/60 text-slate-100 truncate max-w-[130px]" title="${escapeHtml(m.stadium)}">${escapeHtml(m.stadium)}</span>`}
@@ -3583,9 +3562,27 @@
     }
 
     function renderAdmin() {
-      document.getElementById('cfgLockR1').checked = Boolean(state.config.lockedRounds['1']);
-      document.getElementById('cfgLockR2').checked = Boolean(state.config.lockedRounds['2']);
-      document.getElementById('cfgLockCFV').checked = Boolean(state.config.lockedRounds['CF_V']);
+      if (!state.config.lockedRounds) state.config.lockedRounds = {};
+      const lockLabel = rk => ({
+        'CF_I': 'CF Ida', 'CF_V': 'CF Vuelta',
+        'SF_I': 'SF Ida', 'SF_V': 'SF Vuelta',
+        'F_I': 'Final Ida', 'F_V': 'Final Vuelta'
+      })[rk] || `J${rk}`;
+      const lg = document.getElementById('cfgLockRoundsGrid');
+      lg.innerHTML = ALL_ROUNDS.map(rk => `
+        <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100">
+          <span class="font-bold text-slate-800">${lockLabel(rk)}</span>
+          <input data-lock-round="${rk}" type="checkbox" ${state.config.lockedRounds[rk] ? 'checked' : ''} class="cfg-lock-cb w-3.5 h-3.5 accent-emerald-700" />
+        </label>
+      `).join('');
+      lg.querySelectorAll('.cfg-lock-cb').forEach(cb => {
+        cb.addEventListener('change', e => {
+          const key = e.target.dataset.lockRound;
+          state.config.lockedRounds[key] = e.target.checked;
+          saveState(); updateLockBadge();
+          showToast(`${lockLabel(key)} ${e.target.checked ? 'cerrada' : 'abierta'}.`);
+        });
+      });
       document.getElementById('cfgAdminPin').value = state.config.adminPin || '2027';
       const curUrl = getApiUrl();
       document.getElementById('cfgApiUrl').value = curUrl;
@@ -3826,7 +3823,7 @@
           </div>
           ${['CF_V','SF_V','F_V'].includes(mrk) ? `
           <div class="md:col-span-12 flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200 text-[11px]">
-            <span class="font-bold text-amber-800">Vuelta (+1 avanza) — Marcador de Ida (del local de esta Vuelta):</span>
+            <span class="font-bold text-amber-800">Vuelta — Marcador de Ida (del local de esta Vuelta):</span>
             <label class="inline-flex items-center gap-1">Ida L <input data-m-idx="${idx}" data-m-field="idaHome" type="number" min="0" max="20" value="${Number(m.idaHome ?? 0)}" class="m-edit w-12 rounded border border-amber-300 bg-white px-1.5 py-0.5 text-center font-bold" /></label>
             <label class="inline-flex items-center gap-1">Ida V <input data-m-idx="${idx}" data-m-field="idaAway" type="number" min="0" max="20" value="${Number(m.idaAway ?? 0)}" class="m-edit w-12 rounded border border-amber-300 bg-white px-1.5 py-0.5 text-center font-bold" /></label>
           </div>` : ''}
@@ -3939,14 +3936,7 @@
       showToast('Nuevo partido agregado.');
     });
 
-    ['cfgLockR1', 'cfgLockR2', 'cfgLockCFV'].forEach((id, idx) => {
-      const key = ['1', '2', 'CF_V'][idx];
-      document.getElementById(id).addEventListener('change', e => {
-        state.config.lockedRounds[key] = e.target.checked;
-        saveState(); updateLockBadge();
-        showToast(`${key === 'CF_V' ? 'Liguilla Vuelta' : 'Jornada ' + key} ${e.target.checked ? 'cerrada' : 'abierta'}.`);
-      });
-    });
+
 
     document.getElementById('btnClearResults').addEventListener('click', () => {
       const rk = document.getElementById('adminRound').value;
