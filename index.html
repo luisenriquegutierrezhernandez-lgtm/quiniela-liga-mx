@@ -4481,6 +4481,12 @@
         openAdminModal();
         return;
       }
+      try {
+        sessionStorage.setItem('qfs_active_tab', tab);
+        if (window.location.hash !== `#${tab}`) {
+          history.replaceState(null, '', `#${tab}`);
+        }
+      } catch (e) {}
       updateAuthUI();
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('hidden', s.id !== `view-${tab}`));
@@ -4765,7 +4771,16 @@
     setInterval(refreshLiveCountdowns, 60000);
     // Init
     updateAuthUI();
-    switchTab('picks');
+    (() => {
+      const validTabs = ['picks', 'ligaA', 'ligaB', 'matrix', 'admin'];
+      let savedTab = '';
+      try {
+        const hashTab = (window.location.hash || '').replace(/^#/, '');
+        savedTab = validTabs.includes(hashTab) ? hashTab : (sessionStorage.getItem('qfs_active_tab') || '');
+      } catch (e) {}
+      const startTab = validTabs.includes(savedTab) && (savedTab !== 'admin' || isAdmin) ? savedTab : 'picks';
+      switchTab(startTab);
+    })();
     if (getApiUrl()) { cloudPullState(true); }
   </script>
 </body>
