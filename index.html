@@ -4,12 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiniela Futbol Sapiens — Liga MX Clausura 2027 (Liga A &amp; Liga B)</title>
+  <meta name="description" content="Vacía tus pronósticos, sigue tus duelos 1 vs 1 en Liga A, la tabla acumulada de Liga B y la sábana en tiempo real. Clausura 2027." />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quiniela FS" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Quiniela Futbol Sapiens · Liga MX Clausura 2027" />
+  <meta property="og:description" content="Pronósticos, duelos 1 vs 1 (Liga A), tabla general (Liga B) y resultados jornada a jornada." />
+  <meta property="og:locale" content="es_MX" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23065f46'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23ffffff'/%3E%3Cpolygon points='32,18 40,24 37,34 27,34 24,24' fill='%230f172a'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23065f46'/%3E%3Ccircle cx='90' cy='90' r='56' fill='%23ffffff'/%3E%3Cpolygon points='90,52 114,69 105,96 75,96 66,69' fill='%230f172a'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body, h1, h2, h3, button, input, select, textarea, table {
+      font-family: 'Arial Nova', Arial, Helvetica, sans-serif;
+    }
     body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
     }
@@ -181,6 +193,7 @@
           <button id="btnCopyWA" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
             Copiar para WhatsApp
           </button>
+          <span id="saveMissingHint" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap"></span>
           <button id="btnSavePicks" type="button" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
             Guardar pronósticos
           </button>
@@ -200,6 +213,7 @@
         </button>
       </div>
 
+      <div id="ligaARecordsWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
       <div id="ligaATableWrap" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
 
       <!-- H2H Duels for selected round -->
@@ -229,7 +243,9 @@
               <option value="17">Jornada 17</option>
             </select>
         </div>
+        <p class="text-[11px] text-slate-500 -mt-2">Toca cualquier enfrentamiento para ver el comparativo partido por partido.</p>
         <div id="duelsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="duelCompareWrap" class="pt-3 border-t border-slate-200 hidden"></div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
@@ -263,7 +279,22 @@
         </button>
       </div>
 
+      <div id="ligaBRecordsWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
       <div id="ligaBTableWrap" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Desglose partido por partido (Liga B)</h3>
+            <p class="text-xs text-slate-500">Toca cualquier jugador en la tabla o elígelo aquí para ver exactamente cómo se sumaron sus puntos.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ligaBBreakdownPlayer" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm font-semibold"></select>
+            <select id="ligaBBreakdownRound" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm font-semibold"></select>
+          </div>
+        </div>
+        <div id="ligaBBreakdownWrap"></div>
+      </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
         <h3 class="text-sm font-bold text-slate-900 mb-3">Gráfica de Puntos Acumulados (Liga B)</h3>
@@ -365,9 +396,13 @@
                 <input id="importJSONInput" type="file" accept=".json,application/json" class="hidden" />
               </label>
             </div>
+            <button id="btnApplyPromoReleg" type="button" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+              Aplicar ascensos y descensos (3 ↑ / 3 ↓)
+            </button>
             <button id="btnResetPicksOnly" type="button" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
               Reiniciar pronósticos y resultados
             </button>
+            <div id="adminLeagueHealthBadge" class="text-[11px] font-bold px-3 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200"></div>
           </div>
         </div>
 
@@ -490,6 +525,7 @@
               <option value="17">Jornada 17</option>
             </select></div>
         </div>
+        <div id="duelsValidationStatus" class="text-xs font-semibold px-3 py-2 rounded-xl border"></div>
         <div id="adminDuelsEditor" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
 
@@ -580,6 +616,13 @@
       'Monterrey': 'MTY', 'Necaxa': 'NEC', 'Pachuca': 'PAC', 'Puebla': 'PUE',
       'Pumas': 'PUM', 'Querétaro': 'QRO', 'Santos Laguna': 'SAN', 'Tigres': 'TIG',
       'Tijuana': 'TIJ', 'Toluca': 'TOL'
+    };
+    const TEAM_EMOJIS = {
+      'América': '🦅', 'Atlante': '🐎', 'Atlas': '🦊', 'Atl. San Luis': '⚜️',
+      'Cruz Azul': '🚂', 'Chivas': '🐐', 'FC Juárez': '🐴', 'León': '🦁',
+      'Monterrey': '🤠', 'Necaxa': '⚡', 'Pachuca': '🐹', 'Puebla': '🎽',
+      'Pumas': '🐾', 'Querétaro': '🐓', 'Santos Laguna': '😇', 'Tigres': '🐯',
+      'Tijuana': '🐕', 'Toluca': '😈'
     };
 
     const REG_ROUNDS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17"];
@@ -2473,7 +2516,7 @@
           league: 'A',
           active: true,
           pin: String(1101 + idx),
-          tag: idx >= 15 ? '↑ Ascendido' : '',
+          tag: '',
           picks: {}
         });
       });
@@ -2484,7 +2527,7 @@
           league: 'B',
           active: true,
           pin: String(2201 + idx),
-          tag: idx >= 7 ? '↓ Descendido' : '',
+          tag: '',
           picks: {}
         });
       });
@@ -2791,10 +2834,17 @@
     function computeLigaBStandings() {
       const membersB = state.members.filter(m => m.league === 'B' && m.active);
       return membersB.map(m => {
-        const j1 = getMemberRoundScore(m, '1');
-        const j2 = getMemberRoundScore(m, '2');
-        const regSum = REG_ROUNDS.reduce((a, r) => a + getMemberRoundScore(m, r).pts, 0);
-        const regEx = REG_ROUNDS.reduce((a, r) => a + getMemberRoundScore(m, r).exacts, 0);
+        const byRound = {};
+        let regSum = 0, regEx = 0;
+        REG_ROUNDS.forEach(r => {
+          const rs = getMemberRoundScore(m, r);
+          byRound[r] = rs.pts;
+          regSum += rs.pts;
+          regEx += rs.exacts;
+        });
+        const cf = getMemberRoundScore(m, 'CF_I').pts + getMemberRoundScore(m, 'CF_V').pts;
+        const sf = getMemberRoundScore(m, 'SF_I').pts + getMemberRoundScore(m, 'SF_V').pts;
+        const fin = getMemberRoundScore(m, 'F_I').pts + getMemberRoundScore(m, 'F_V').pts;
         const ligSum = LIG_ROUNDS.reduce((a, r) => a + getMemberRoundScore(m, r).pts, 0);
         const ligEx = LIG_ROUNDS.reduce((a, r) => a + getMemberRoundScore(m, r).exacts, 0);
         let adjPts = 0, adjEx = 0, adjNote = '';
@@ -2805,7 +2855,8 @@
         });
         return {
           id: m.id, name: m.name, tag: m.tag,
-          j1: j1.pts, j2: j2.pts, lig: ligSum, adjPts,
+          byRound, j1: byRound['1'] || 0, j2: byRound['2'] || 0,
+          cf, sf, fin, lig: ligSum, adjPts,
           total: regSum + ligSum + adjPts,
           exactos: regEx + ligEx + adjEx,
           adjNote
@@ -2959,6 +3010,177 @@
         return p && p.h !== '' && p.h !== null && p.a !== '' && p.a !== null && p.h !== undefined && p.a !== undefined;
       }).length;
       document.getElementById('pickProgress').textContent = `${filled} / ${matches.length} llenados`;
+      const hint = document.getElementById('saveMissingHint');
+      if (hint) {
+        const missing = matches.length - filled;
+        if (matches.length === 0) {
+          hint.classList.add('hidden');
+        } else if (missing === 0) {
+          hint.textContent = `✓ Completa (${filled}/${matches.length})`;
+          hint.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-emerald-100 text-emerald-800';
+        } else {
+          hint.textContent = `⚠ Faltan ${missing} de ${matches.length}`;
+          hint.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-amber-100 text-amber-800';
+        }
+      }
+    }
+
+    function formatCountdownInfo(kickoffStr) {
+      const ms = parseCdmxKickoffMs(kickoffStr);
+      if (ms === null) return null;
+      const diff = ms - Date.now();
+      if (diff <= 0) return null;
+      const totalMins = Math.floor(diff / 60000);
+      const days = Math.floor(totalMins / 1440);
+      const hrs = Math.floor((totalMins % 1440) / 60);
+      const mins = totalMins % 60;
+      if (days >= 1) return { text: `Cierra en ${days}d ${hrs}h`, urgent: 'normal' };
+      if (hrs >= 3) return { text: `Cierra en ${hrs}h ${mins}m`, urgent: 'normal' };
+      if (hrs >= 1) return { text: `Cierra en ${hrs}h ${mins}m`, urgent: 'warn' };
+      return { text: `Cierra en ${Math.max(1, mins)}m`, urgent: 'hot' };
+    }
+
+    function refreshLiveCountdowns() {
+      document.querySelectorAll('.countdown-badge[data-kickoff]').forEach(el => {
+        const info = formatCountdownInfo(el.dataset.kickoff);
+        if (!info) {
+          el.textContent = '🔒 Iniciado';
+          el.className = 'countdown-badge px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50 font-bold shrink-0';
+          return;
+        }
+        el.textContent = `⏱ ${info.text}`;
+        if (info.urgent === 'hot') {
+          el.className = 'countdown-badge px-2 py-0.5 rounded-full bg-rose-600/85 text-white border border-rose-300 font-extrabold shrink-0 animate-pulse';
+        } else if (info.urgent === 'warn') {
+          el.className = 'countdown-badge px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-300/60 font-bold shrink-0';
+        } else {
+          el.className = 'countdown-badge px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-300/40 font-bold shrink-0';
+        }
+      });
+    }
+
+    function computeMatchConsensus(rk, matchId) {
+      let l = 0, e = 0, v = 0;
+      state.members.filter(m => m.active).forEach(m => {
+        const p = m.picks && m.picks[rk] && m.picks[rk][matchId];
+        if (!p || p.h === '' || p.h === null || p.h === undefined || p.a === '' || p.a === null || p.a === undefined) return;
+        const h = Number(p.h), a = Number(p.a);
+        if (Number.isNaN(h) || Number.isNaN(a)) return;
+        if (h > a) l++; else if (h < a) v++; else e++;
+      });
+      const total = l + e + v;
+      if (total === 0) return null;
+      return {
+        total,
+        pL: Math.round((l / total) * 100),
+        pE: Math.round((e / total) * 100),
+        pV: Math.round((v / total) * 100)
+      };
+    }
+
+    function computeTournamentRecords(leagueFilter) {
+      const members = state.members.filter(m => m.active && (!leagueFilter || m.league === leagueFilter));
+      let bestRound = null;
+      let bestExacts = null;
+      let bestStreak = null;
+      const rShort = k => ({ 'CF_I': 'CF Ida', 'CF_V': 'CF Vta', 'SF_I': 'SF Ida', 'SF_V': 'SF Vta', 'F_I': 'Final Ida', 'F_V': 'Final Vta' })[k] || `J${k}`;
+
+      members.forEach(m => {
+        let totalEx = 0;
+        ALL_ROUNDS.forEach(rk => {
+          const official = state.officialResults[rk] || {};
+          const hasAnyOff = (MATCHES[rk] || []).some(mt => {
+            const o = official[mt.id];
+            return o && o.h !== null && o.a !== null && o.h !== undefined && o.a !== undefined;
+          });
+          if (!hasAnyOff) return;
+          const rs = getMemberRoundScore(m, rk);
+          totalEx += rs.exacts;
+          if (!bestRound || rs.pts > bestRound.pts) {
+            bestRound = { name: m.name, pts: rs.pts, round: rShort(rk) };
+          }
+        });
+        if (totalEx > 0 && (!bestExacts || totalEx > bestExacts.exacts)) {
+          bestExacts = { name: m.name, exacts: totalEx };
+        }
+      });
+
+      if (leagueFilter === 'A') {
+        const playedRounds = REG_ROUNDS.filter(rk => {
+          const official = state.officialResults[rk] || {};
+          return (MATCHES[rk] || []).some(mt => {
+            const o = official[mt.id];
+            return o && o.h !== null && o.a !== null && o.h !== undefined && o.a !== undefined;
+          });
+        });
+        members.forEach(m => {
+          let streak = 0;
+          for (let i = playedRounds.length - 1; i >= 0; i--) {
+            const rk = playedRounds[i];
+            const pair = (state.duels[rk] || []).find(p => p[0] === m.id || p[1] === m.id);
+            if (!pair) break;
+            const oppId = pair[0] === m.id ? pair[1] : pair[0];
+            const opp = state.members.find(x => x.id === oppId);
+            if (!opp) break;
+            const myPts = getMemberRoundScore(m, rk).pts;
+            const opPts = getMemberRoundScore(opp, rk).pts;
+            if (myPts > opPts) streak++;
+            else break;
+          }
+          if (streak > 0 && (!bestStreak || streak > bestStreak.streak)) {
+            bestStreak = { name: m.name, streak };
+          }
+        });
+      }
+
+      return { bestRound, bestExacts, bestStreak };
+    }
+
+    function renderRecordsCards(targetId, leagueFilter) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const rec = computeTournamentRecords(leagueFilter);
+      const card = (icon, label, value, sub, accent) => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl ${accent} flex items-center justify-center text-lg shrink-0">${icon}</div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${label}</div>
+            <div class="text-sm font-extrabold text-slate-900 truncate">${value}</div>
+            <div class="text-[11px] font-medium text-slate-500 truncate">${sub}</div>
+          </div>
+        </div>
+      `;
+      const c1 = card(
+        '🔥', 'Mejor jornada',
+        rec.bestRound ? `${escapeHtml(rec.bestRound.name)} · ${rec.bestRound.pts} pts` : 'Sin resultados aún',
+        rec.bestRound ? `En ${rec.bestRound.round}` : 'Se actualiza al cerrar partidos',
+        'bg-emerald-50 text-emerald-700'
+      );
+      const c2 = card(
+        '🎯', 'Más exactos (PEx)',
+        rec.bestExacts ? `${escapeHtml(rec.bestExacts.name)} · ${rec.bestExacts.exacts}` : 'Sin resultados aún',
+        rec.bestExacts ? 'Marcadores exactos acumulados' : 'Se actualiza al cerrar partidos',
+        'bg-amber-50 text-amber-700'
+      );
+      let c3;
+      if (leagueFilter === 'A') {
+        c3 = card(
+          '⚡', 'Mejor racha activa',
+          rec.bestStreak ? `${escapeHtml(rec.bestStreak.name)} · ${rec.bestStreak.streak} PG` : 'Sin racha aún',
+          rec.bestStreak ? 'Victorias al hilo en Liga A' : 'Se calcula con duelos jugados',
+          'bg-sky-50 text-sky-700'
+        );
+      } else {
+        const standB = computeLigaBStandings();
+        const leader = standB[0];
+        c3 = card(
+          '👑', 'Líder Liga B',
+          leader && leader.total > 0 ? `${escapeHtml(leader.name)} · ${leader.total} pts` : 'Por definir',
+          leader && leader.total > 0 ? `${leader.exactos} exactos acumulados` : 'Arranca con la Jornada 1',
+          'bg-amber-50 text-amber-700'
+        );
+      }
+      el.innerHTML = c1 + c2 + c3;
     }
 
     function parseCdmxKickoffMs(kickoffStr) {
@@ -3048,11 +3270,21 @@
                   ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold shrink-0">Final ${off.h}-${off.a}</span>`
                   : mLocked
                     ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50 font-bold shrink-0">🔒 Iniciado</span>`
-                    : m.isLeg2
-                      ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-400/50 font-bold shrink-0">Ida ${Number(m.idaHome ?? 0)}–${Number(m.idaAway ?? 0)}</span>`
-                      : m.pending
-                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold shrink-0">Por confirmar</span>`
-                      : `<span class="px-2 py-0.5 rounded-md bg-slate-950/60 text-slate-100 truncate max-w-[130px]" title="${escapeHtml(m.stadium)}">${escapeHtml(m.stadium)}</span>`}
+                    : formatCountdownInfo(m.kickoff)
+                      ? (() => {
+                          const ci = formatCountdownInfo(m.kickoff);
+                          const cls = ci.urgent === 'hot'
+                            ? 'bg-rose-600/85 text-white border border-rose-300 font-extrabold animate-pulse'
+                            : ci.urgent === 'warn'
+                              ? 'bg-amber-400/25 text-amber-200 border border-amber-300/60 font-bold'
+                              : 'bg-sky-500/20 text-sky-200 border border-sky-300/40 font-bold';
+                          return `<span class="countdown-badge px-2 py-0.5 rounded-full ${cls} shrink-0" data-kickoff="${escapeHtml(m.kickoff)}">⏱ ${ci.text}</span>`;
+                        })()
+                      : m.isLeg2
+                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-200 border border-amber-400/50 font-bold shrink-0">Ida ${Number(m.idaHome ?? 0)}–${Number(m.idaAway ?? 0)}</span>`
+                        : m.pending
+                          ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold shrink-0">Por confirmar</span>`
+                          : `<span class="px-2 py-0.5 rounded-md bg-slate-950/60 text-slate-100 truncate max-w-[130px]" title="${escapeHtml(m.stadium)}">${escapeHtml(m.stadium)}</span>`}
               </div>
 
               <!-- Uniform Dark Stadium Matchup: Big Crests + Inputs -->
@@ -3089,6 +3321,23 @@
                   ${evalRes.pts} pts (${evalRes.detail})
                 </span>` : ''}
               </div>
+              ${(hasOff || mLocked) ? (() => {
+                const cs = computeMatchConsensus(rk, m.id);
+                if (!cs) return '';
+                return `
+                  <div class="mt-2 pt-2 border-t border-white/10">
+                    <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 mb-1">
+                      <span>Consenso (${cs.total})</span>
+                      <span>L ${cs.pL}% · E ${cs.pE}% · V ${cs.pV}%</span>
+                    </div>
+                    <div class="flex h-1.5 w-full rounded-full overflow-hidden bg-slate-900/80">
+                      <div style="width:${cs.pL}%" class="bg-emerald-400" title="Local ${cs.pL}%"></div>
+                      <div style="width:${cs.pE}%" class="bg-slate-400" title="Empate ${cs.pE}%"></div>
+                      <div style="width:${cs.pV}%" class="bg-sky-400" title="Visita ${cs.pV}%"></div>
+                    </div>
+                  </div>
+                `;
+              })() : ''}
             </div>
           </div>
         `;
@@ -3161,12 +3410,24 @@
       const pid = document.getElementById('pickPlayer').value;
       const member = state.members.find(m => m.id === pid);
       const rk = document.getElementById('pickRound').value;
-      const title = rk === 'CF_V' ? 'Liguilla Vuelta' : `Jornada ${rk}`;
-      const lines = [`⚽ *Quiniela Futbol Sapiens — ${title}*`, `👤 ${member ? member.name : 'Jugador'} · *Liga ${member ? member.league : ''}*`, ''];
+      const rLabels = {
+        'CF_I': 'Cuartos de Final Ida',
+        'CF_V': 'Cuartos de Final Vuelta',
+        'SF_I': 'Semifinales Ida',
+        'SF_V': 'Semifinales Vuelta',
+        'F_I': 'Final Ida',
+        'F_V': 'Final Vuelta'
+      };
+      const title = rLabels[rk] || `Jornada ${rk}`;
+      const playerName = member ? member.name : 'Jugador';
+      const lines = [`${playerName}, ${title}`, ''];
       (MATCHES[rk] || []).forEach(m => {
         const p = draftPicks[m.id];
-        const val = (p && p.h !== '' && p.h !== null && p.a !== '' && p.a !== null) ? `${p.h}-${p.a}` : '—';
-        lines.push(`• ${m.home} vs ${m.away}: *${val}*${m.broadcast ? ' (' + m.broadcast + ')' : ''}`);
+        const hasVal = p && p.h !== '' && p.h !== null && p.h !== undefined && p.a !== '' && p.a !== null && p.a !== undefined;
+        const val = hasVal ? `${p.h}-${p.a}` : '?-?';
+        const eH = TEAM_EMOJIS[m.home] || '⚽';
+        const eA = TEAM_EMOJIS[m.away] || '⚽';
+        lines.push(`${eH} ${m.home} ${val} ${m.away} ${eA}`);
       });
       return lines.join('\n');
     }
@@ -3196,6 +3457,85 @@
         list.splice(0, list.length, fixed, ...rest);
       }
       return rounds;
+    }
+
+    function validateLigaADuels() {
+      const aMembers = state.members.filter(m => m.league === 'A' && m.active);
+      const aMap = new Map(aMembers.map(m => [m.id, m.name]));
+      const seenPairs = new Map();
+      const duplicates = [];
+      const selfMatches = [];
+      const doubleInRound = [];
+      let totalPairs = 0;
+
+      REG_ROUNDS.forEach(rk => {
+        const pairs = state.duels[rk] || [];
+        const usedInRound = new Set();
+        pairs.forEach(pair => {
+          const [p1, p2] = pair;
+          if (!p1 || !p2) return;
+          totalPairs++;
+          if (p1 === p2) {
+            selfMatches.push(`J${rk}: ${aMap.get(p1) || p1}`);
+          }
+          if (usedInRound.has(p1)) doubleInRound.push(`J${rk}: ${aMap.get(p1) || p1}`);
+          if (usedInRound.has(p2)) doubleInRound.push(`J${rk}: ${aMap.get(p2) || p2}`);
+          usedInRound.add(p1);
+          usedInRound.add(p2);
+
+          const key = [p1, p2].sort().join('||');
+          if (seenPairs.has(key)) {
+            duplicates.push(`${aMap.get(p1) || p1} vs ${aMap.get(p2) || p2} (J${seenPairs.get(key)} y J${rk})`);
+          } else {
+            seenPairs.set(key, rk);
+          }
+        });
+      });
+
+      return {
+        aCount: aMembers.length,
+        totalPairs,
+        uniquePairs: seenPairs.size,
+        expectedPairs: (aMembers.length * (aMembers.length - 1)) / 2,
+        duplicates,
+        selfMatches,
+        doubleInRound,
+        ok: duplicates.length === 0 && selfMatches.length === 0 && doubleInRound.length === 0
+      };
+    }
+
+    function updateAdminValidationBadges() {
+      const aActive = state.members.filter(m => m.league === 'A' && m.active).length;
+      const bActive = state.members.filter(m => m.league === 'B' && m.active).length;
+      const hb = document.getElementById('adminLeagueHealthBadge');
+      if (hb) {
+        if (aActive === 18) {
+          hb.className = 'text-[11px] font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
+          hb.textContent = `✓ Liga A: ${aActive}/18 activos · Liga B: ${bActive} activos (sin límite)`;
+        } else {
+          hb.className = 'text-[11px] font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-300';
+          hb.textContent = `⚠ Liga A: ${aActive}/18 activos (se recomiendan 18 exactos) · Liga B: ${bActive} activos`;
+        }
+      }
+
+      const ds = document.getElementById('duelsValidationStatus');
+      if (ds) {
+        const v = validateLigaADuels();
+        if (v.ok && v.aCount === 18 && v.uniquePairs === 153) {
+          ds.className = 'text-xs font-semibold px-3 py-2 rounded-xl border bg-emerald-50 text-emerald-800 border-emerald-200';
+          ds.textContent = `✓ Cruces válidos: ${v.uniquePairs} enfrentamientos únicos en J1–J17 · 0 repetidos · 0 dobles en misma jornada.`;
+        } else if (v.ok) {
+          ds.className = 'text-xs font-semibold px-3 py-2 rounded-xl border bg-sky-50 text-sky-800 border-sky-200';
+          ds.textContent = `✓ Sin repetidos (${v.uniquePairs}/${v.expectedPairs} cruces únicos para ${v.aCount} jugadores en Liga A).`;
+        } else {
+          const msgs = [];
+          if (v.duplicates.length) msgs.push(`Repetidos (${v.duplicates.length}): ${v.duplicates.slice(0, 3).join(', ')}`);
+          if (v.doubleInRound.length) msgs.push(`Juegan doble (${v.doubleInRound.length}): ${v.doubleInRound.slice(0, 3).join(', ')}`);
+          if (v.selfMatches.length) msgs.push(`Contra sí mismo: ${v.selfMatches.slice(0, 3).join(', ')}`);
+          ds.className = 'text-xs font-semibold px-3 py-2 rounded-xl border bg-rose-50 text-rose-800 border-rose-200';
+          ds.textContent = `⚠ Revisa los cruces — ${msgs.join(' · ')}`;
+        }
+      }
     }
 
     function ensureFullDuels() {
@@ -3323,19 +3663,21 @@
     }
 
     function renderLigaA() {
+      renderRecordsCards('ligaARecordsWrap', 'A');
       const rows = computeLigaAStandings();
       const body = rows.map((r, i) => {
         const pos = i + 1;
+        const isMe = authedMemberId && r.id === authedMemberId;
         let zoneBadge = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Se mantiene</span>`;
         if (pos <= 8) zoneBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Liguilla</span>`;
         else if (pos >= rows.length - 2 && rows.length >= 6) zoneBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">Descenso</span>`;
 
         return `
-          <tr class="hover:bg-slate-50 transition ${pos === 8 ? 'border-b-2 border-emerald-500' : ''} ${pos === rows.length - 3 && rows.length >= 6 ? 'border-b-2 border-rose-400' : ''}">
-            <td class="px-3 py-2.5 text-xs font-extrabold text-slate-800">${pos}</td>
+          <tr class="transition ${isMe ? 'bg-sky-50 ring-1 ring-inset ring-sky-300' : 'hover:bg-slate-50'} ${pos === 8 ? 'border-b-2 border-emerald-500' : ''} ${pos === rows.length - 3 && rows.length >= 6 ? 'border-b-2 border-rose-400' : ''}">
+            <td class="px-3 py-2.5 text-xs font-extrabold text-slate-800 ${isMe ? 'border-l-4 border-l-sky-500' : ''}">${pos}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">
               <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(r.name)}</span>
-              ${r.tag ? `<span class="ml-1 text-[10px] font-semibold text-emerald-700">${escapeHtml(r.tag)}</span>` : ''}
+              ${isMe ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-sky-600 text-white text-[9px] font-extrabold uppercase tracking-wide">Tú</span>` : ''}
               ${r.adjNote ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold" title="${escapeHtml(r.adjNote)}">Ajuste</span>` : ''}
             </td>
             <td class="px-2.5 py-2.5 text-center text-xs text-slate-600">${r.pj}</td>
@@ -3378,10 +3720,14 @@
 
       renderLigaABracket(rows);
 
-      // Render duels
+      // Render duels (clickable to open Excel-style H2H comparison)
       const rk = document.getElementById('duelRoundSelect').value;
       const pairs = state.duels[rk] || [];
-      document.getElementById('duelsGrid').innerHTML = pairs.map(([id1, id2]) => {
+      if (typeof window.__selectedDuelIdx !== 'number' || window.__selectedDuelIdx >= pairs.length) {
+        window.__selectedDuelIdx = 0;
+      }
+      const dg = document.getElementById('duelsGrid');
+      dg.innerHTML = pairs.map(([id1, id2], idx) => {
         const m1 = state.members.find(x => x.id === id1);
         const m2 = state.members.find(x => x.id === id2);
         if (!m1 || !m2) return '';
@@ -3389,22 +3735,146 @@
         const s2 = getMemberRoundScore(m2, rk);
         const w1 = s1.played > 0 && s1.pts > s2.pts;
         const w2 = s2.played > 0 && s2.pts > s1.pts;
+        const isSel = idx === window.__selectedDuelIdx;
         return `
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-2">
+          <button type="button" data-duel-idx="${idx}" class="duel-card text-left w-full rounded-xl border ${isSel ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/30' : 'border-slate-200 bg-slate-50 hover:border-slate-400'} p-3 flex items-center justify-between gap-2 transition cursor-pointer">
             <div class="min-w-0 flex-1">
               <p class="text-xs font-bold truncate ${w1 ? 'text-emerald-700' : 'text-slate-900'}">${escapeHtml(m1.name)}</p>
               <p class="text-[10px] text-slate-500">Exactos: ${s1.exacts}</p>
             </div>
-            <div class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold shrink-0">
+            <div class="px-2.5 py-1 rounded-lg ${isSel ? 'bg-emerald-700' : 'bg-slate-900'} text-white text-xs font-extrabold shrink-0 tabular-nums">
               ${s1.pts} - ${s2.pts}
             </div>
             <div class="min-w-0 flex-1 text-right">
               <p class="text-xs font-bold truncate ${w2 ? 'text-emerald-700' : 'text-slate-900'}">${escapeHtml(m2.name)}</p>
               <p class="text-[10px] text-slate-500">Exactos: ${s2.exacts}</p>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
+
+      dg.querySelectorAll('.duel-card').forEach(btn => {
+        btn.addEventListener('click', e => {
+          window.__selectedDuelIdx = Number(e.currentTarget.dataset.duelIdx);
+          renderLigaA();
+        });
+      });
+
+      // Render side-by-side H2H comparison (just like Excel)
+      const cmpWrap = document.getElementById('duelCompareWrap');
+      if (pairs.length > 0 && pairs[window.__selectedDuelIdx]) {
+        const [id1, id2] = pairs[window.__selectedDuelIdx];
+        const m1 = state.members.find(x => x.id === id1);
+        const m2 = state.members.find(x => x.id === id2);
+        if (m1 && m2) {
+          const matches = MATCHES[rk] || [];
+          const official = state.officialResults[rk] || {};
+          const s1 = getMemberRoundScore(m1, rk);
+          const s2 = getMemberRoundScore(m2, rk);
+          const totalMatches = matches.length;
+          const allPlayed = totalMatches > 0 && s1.played === totalMatches;
+          let statusTxt = 'En espera de resultados';
+          let statusCls = 'bg-slate-100 text-slate-600';
+          if (s1.played > 0) {
+            if (s1.pts > s2.pts) {
+              statusTxt = allPlayed ? `Ganó ${m1.name}` : `Ventaja ${m1.name}`;
+              statusCls = 'bg-emerald-100 text-emerald-800';
+            } else if (s2.pts > s1.pts) {
+              statusTxt = allPlayed ? `Ganó ${m2.name}` : `Ventaja ${m2.name}`;
+              statusCls = 'bg-emerald-100 text-emerald-800';
+            } else {
+              statusTxt = allPlayed ? 'Empate final' : 'Empate parcial';
+              statusCls = 'bg-amber-100 text-amber-800';
+            }
+          }
+
+          const fmtScore = p => (p && p.h !== '' && p.h !== null && p.h !== undefined && p.a !== '' && p.a !== null && p.a !== undefined) ? `${p.h}-${p.a}` : '—';
+          const ptBadge = ev => {
+            if (ev.status === 'pending') return '<span class="text-[10px] text-slate-400">–</span>';
+            const cls = ev.status === 'exact'
+              ? 'bg-emerald-700 text-white font-extrabold'
+              : ev.pts >= 3
+                ? 'bg-emerald-200 text-emerald-950 font-bold'
+                : ev.pts >= 1
+                  ? 'bg-amber-100 text-amber-900 font-semibold'
+                  : 'bg-rose-50 text-rose-700 font-semibold';
+            return `<div class="inline-flex flex-col items-center"><span class="px-2 py-0.5 rounded text-[11px] tabular-nums ${cls}">${ev.pts}</span><span class="text-[9px] text-slate-500 mt-0.5 leading-tight">${escapeHtml(ev.detail || '')}</span></div>`;
+          };
+
+          const rowsHtml = matches.map(match => {
+            const p1 = m1.picks && m1.picks[rk] && m1.picks[rk][match.id];
+            const p2 = m2.picks && m2.picks[rk] && m2.picks[rk][match.id];
+            const off = official[match.id];
+            const hasOff = off && off.h !== null && off.a !== null && off.h !== undefined && off.a !== undefined;
+            const e1 = evaluatePick(p1, off, match);
+            const e2 = evaluatePick(p2, off, match);
+            return `
+              <tr class="border-t border-slate-100 hover:bg-slate-50/70">
+                <td class="px-2.5 py-2 text-center text-xs font-extrabold text-slate-900 tabular-nums whitespace-nowrap">${fmtScore(p1)}</td>
+                <td class="px-2 py-2 text-center whitespace-nowrap">${ptBadge(e1)}</td>
+                <td class="px-2 py-2 text-center bg-slate-50/80 border-x border-slate-200/70 whitespace-nowrap">
+                  <div class="flex items-center justify-center gap-1.5">
+                    ${teamBadge(match.home, 'w-5 h-5')}
+                    <span class="text-[10px] font-bold text-slate-700">${TEAM_ABBR[match.home] || match.home}</span>
+                    <span class="px-1.5 py-0.5 rounded ${hasOff ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'} text-[10px] font-extrabold tabular-nums">${hasOff ? `${off.h}-${off.a}` : 'vs'}</span>
+                    <span class="text-[10px] font-bold text-slate-700">${TEAM_ABBR[match.away] || match.away}</span>
+                    ${teamBadge(match.away, 'w-5 h-5')}
+                  </div>
+                </td>
+                <td class="px-2 py-2 text-center whitespace-nowrap">${ptBadge(e2)}</td>
+                <td class="px-2.5 py-2 text-center text-xs font-extrabold text-slate-900 tabular-nums whitespace-nowrap">${fmtScore(p2)}</td>
+              </tr>
+            `;
+          }).join('');
+
+          cmpWrap.innerHTML = `
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+              <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs sm:text-sm font-extrabold truncate">${escapeHtml(m1.name)}</div>
+                  <div class="text-[10px] text-slate-300">Exactos: ${s1.exacts}</div>
+                </div>
+                <div class="flex flex-col items-center shrink-0">
+                  <div class="text-lg sm:text-xl font-black tracking-tight tabular-nums">${s1.pts} <span class="text-slate-400 font-normal text-sm">vs</span> ${s2.pts}</div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusCls}">${escapeHtml(statusTxt)}</span>
+                </div>
+                <div class="min-w-0 flex-1 text-right">
+                  <div class="text-xs sm:text-sm font-extrabold truncate">${escapeHtml(m2.name)}</div>
+                  <div class="text-[10px] text-slate-300">Exactos: ${s2.exacts}</div>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead class="bg-slate-100 text-[10px] font-extrabold uppercase text-slate-600">
+                    <tr>
+                      <th class="px-2.5 py-2 text-center">Pron. ${escapeHtml(m1.name)}</th>
+                      <th class="px-2 py-2 text-center">Pts</th>
+                      <th class="px-2 py-2 text-center border-x border-slate-200/70">Jornada ${escapeHtml(rk)}</th>
+                      <th class="px-2 py-2 text-center">Pts</th>
+                      <th class="px-2.5 py-2 text-center">Pron. ${escapeHtml(m2.name)}</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml || '<tr><td colspan="5" class="p-4 text-center text-slate-500">Sin partidos en esta jornada.</td></tr>'}</tbody>
+                  <tfoot class="bg-slate-50 border-t-2 border-slate-200 text-xs font-extrabold">
+                    <tr>
+                      <td class="px-2.5 py-2 text-center text-slate-600">Total</td>
+                      <td class="px-2 py-2 text-center text-emerald-800 tabular-nums">${s1.pts} pts</td>
+                      <td class="px-2 py-2 text-center text-[10px] text-slate-500 border-x border-slate-200/70">${s1.played} / ${totalMatches} jugados</td>
+                      <td class="px-2 py-2 text-center text-emerald-800 tabular-nums">${s2.pts} pts</td>
+                      <td class="px-2.5 py-2 text-center text-slate-600">Total</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          `;
+          cmpWrap.classList.remove('hidden');
+        } else {
+          cmpWrap.classList.add('hidden');
+        }
+      } else {
+        cmpWrap.classList.add('hidden');
+      }
 
       if (chartA) chartA.destroy();
       chartA = new Chart(document.getElementById('chartLigaA').getContext('2d'), {
@@ -3431,51 +3901,165 @@
     }
 
     function renderLigaB() {
+      renderRecordsCards('ligaBRecordsWrap', 'B');
       const rows = computeLigaBStandings();
       const body = rows.map((r, i) => {
         const pos = i + 1;
         const zone = pos <= 3
           ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">↑ Ascenso a Liga A</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Se mantiene</span>`;
+        const isMeB = authedMemberId && r.id === authedMemberId;
+        const isSelB = window.__selectedLigaBPlayer === r.id || (!window.__selectedLigaBPlayer && i === 0);
+        const stickyBg = isMeB ? 'bg-sky-50' : isSelB ? 'bg-amber-50' : 'bg-white group-hover:bg-slate-50';
+        const regCells = REG_ROUNDS.map(rk => {
+          const val = (r.byRound && r.byRound[rk]) || 0;
+          return `<td class="px-2 py-2.5 text-center text-xs tabular-nums ${val > 0 ? 'font-semibold text-slate-800' : 'text-slate-300'}">${val}</td>`;
+        }).join('');
+        const ligCell = val => `<td class="px-2.5 py-2.5 text-center text-xs tabular-nums bg-amber-50/30 ${val > 0 ? 'font-semibold text-amber-900' : 'text-slate-300'}">${val}</td>`;
         return `
-          <tr class="hover:bg-slate-50 transition ${pos === 3 ? 'border-b-2 border-emerald-500' : ''}">
-            <td class="px-3 py-2.5 text-xs font-extrabold text-slate-800">${pos}</td>
-            <td class="px-3 py-2.5 whitespace-nowrap">
+          <tr data-ligab-id="${escapeHtml(r.id)}" class="ligab-row group cursor-pointer transition ${isSelB ? 'bg-amber-50/80' : 'hover:bg-slate-50'} ${pos === 3 ? 'border-b-2 border-emerald-500' : ''}">
+            <td class="sticky left-0 z-10 w-10 min-w-[40px] px-2.5 py-2.5 text-center text-xs font-extrabold text-slate-800 ${stickyBg} ${isMeB ? 'border-l-4 border-l-sky-500' : ''}">${pos}</td>
+            <td class="sticky left-[40px] z-10 px-3 py-2.5 whitespace-nowrap border-r border-slate-200 ${stickyBg}">
               <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(r.name)}</span>
-              ${r.tag ? `<span class="ml-1 text-[10px] font-semibold text-rose-700">${escapeHtml(r.tag)}</span>` : ''}
+              ${isMeB ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-sky-600 text-white text-[9px] font-extrabold uppercase tracking-wide">Tú</span>` : ''}
               ${r.adjNote ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold" title="${escapeHtml(r.adjNote)}">Ajuste</span>` : ''}
             </td>
-            <td class="px-3 py-2.5 text-center text-xs text-slate-700">${r.j1}</td>
-            <td class="px-3 py-2.5 text-center text-xs text-slate-700">${r.j2}</td>
-            <td class="px-3 py-2.5 text-center text-xs text-slate-700">${r.lig}</td>
-            <td class="px-3 py-2.5 text-center text-xs text-slate-500">${r.adjPts !== 0 ? (r.adjPts > 0 ? '+' + r.adjPts : r.adjPts) : '0'}</td>
-            <td class="px-3 py-2.5 text-center"><span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold">${r.total}</span></td>
-            <td class="px-3 py-2.5 text-center text-xs font-bold text-amber-700">${r.exactos}</td>
+            ${regCells}
+            ${ligCell(r.cf)}
+            ${ligCell(r.sf)}
+            ${ligCell(r.fin)}
+            <td class="px-2.5 py-2.5 text-center text-xs tabular-nums text-slate-500">${r.adjPts !== 0 ? (r.adjPts > 0 ? '+' + r.adjPts : r.adjPts) : '0'}</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold tabular-nums">${r.total}</span></td>
+            <td class="px-2.5 py-2.5 text-center text-xs font-bold text-amber-700 tabular-nums">${r.exactos}</td>
             <td class="px-3 py-2.5 text-center whitespace-nowrap">${zone}</td>
           </tr>
         `;
       }).join('');
 
+      const regHeaders = REG_ROUNDS.map(rk => `<th class="px-2 py-2.5 text-center whitespace-nowrap">J${rk}</th>`).join('');
       document.getElementById('ligaBTableWrap').innerHTML = `
         <div class="overflow-x-auto scroll-slim">
           <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-amber-700 text-white">
               <tr class="text-[11px] font-bold uppercase tracking-wider">
-                <th class="px-3 py-2.5 text-left">Lugar</th>
-                <th class="px-3 py-2.5 text-left">Usuario</th>
-                <th class="px-3 py-2.5 text-center">J1</th>
-                <th class="px-3 py-2.5 text-center">J2</th>
-                <th class="px-3 py-2.5 text-center">Liguilla</th>
-                <th class="px-3 py-2.5 text-center">Ajuste</th>
-                <th class="px-3 py-2.5 text-center">Total</th>
-                <th class="px-3 py-2.5 text-center">Exactos</th>
-                <th class="px-3 py-2.5 text-center">Resultado</th>
+                <th class="sticky left-0 z-20 w-10 min-w-[40px] bg-amber-700 px-2.5 py-2.5 text-center">#</th>
+                <th class="sticky left-[40px] z-20 bg-amber-700 border-r border-amber-600 px-3 py-2.5 text-left whitespace-nowrap">Usuario</th>
+                ${regHeaders}
+                <th class="px-2.5 py-2.5 text-center bg-amber-800 whitespace-nowrap" title="Cuartos de Final (Ida + Vuelta)">CF</th>
+                <th class="px-2.5 py-2.5 text-center bg-amber-800 whitespace-nowrap" title="Semifinales (Ida + Vuelta)">SF</th>
+                <th class="px-2.5 py-2.5 text-center bg-amber-800 whitespace-nowrap" title="Final (Ida + Vuelta)">F</th>
+                <th class="px-2.5 py-2.5 text-center whitespace-nowrap">Ajuste</th>
+                <th class="px-3 py-2.5 text-center whitespace-nowrap">Total</th>
+                <th class="px-2.5 py-2.5 text-center whitespace-nowrap">Exactos</th>
+                <th class="px-3 py-2.5 text-center whitespace-nowrap">Resultado</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">${body}</tbody>
           </table>
         </div>
       `;
+
+      document.querySelectorAll('.ligab-row').forEach(tr => {
+        tr.addEventListener('click', e => {
+          window.__selectedLigaBPlayer = e.currentTarget.dataset.ligabId;
+          renderLigaB();
+        });
+      });
+
+      // Populate & render Liga B per-match breakdown
+      const pSel = document.getElementById('ligaBBreakdownPlayer');
+      const rSel = document.getElementById('ligaBBreakdownRound');
+      if (pSel && rSel) {
+        if (!window.__selectedLigaBPlayer || !rows.some(x => x.id === window.__selectedLigaBPlayer)) {
+          window.__selectedLigaBPlayer = rows[0] ? rows[0].id : '';
+        }
+        pSel.innerHTML = rows.map(r => `<option value="${escapeHtml(r.id)}" ${r.id === window.__selectedLigaBPlayer ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('');
+        if (!rSel.options.length) {
+          const rLabel = k => ({ 'CF_I': 'CF Ida', 'CF_V': 'CF Vuelta', 'SF_I': 'SF Ida', 'SF_V': 'SF Vuelta', 'F_I': 'Final Ida', 'F_V': 'Final Vuelta' })[k] || `Jornada ${k}`;
+          rSel.innerHTML = ALL_ROUNDS.map(k => `<option value="${k}">${rLabel(k)}</option>`).join('');
+          rSel.value = window.__selectedLigaBRound || '1';
+        }
+        if (window.__selectedLigaBRound) rSel.value = window.__selectedLigaBRound;
+
+        pSel.onchange = () => { window.__selectedLigaBPlayer = pSel.value; renderLigaB(); };
+        rSel.onchange = () => { window.__selectedLigaBRound = rSel.value; renderLigaB(); };
+
+        const curRow = rows.find(x => x.id === window.__selectedLigaBPlayer);
+        const curMember = state.members.find(x => x.id === window.__selectedLigaBPlayer);
+        const brkRk = rSel.value || '1';
+        const brkWrap = document.getElementById('ligaBBreakdownWrap');
+        if (curMember && curRow && brkWrap) {
+          const matches = MATCHES[brkRk] || [];
+          const official = state.officialResults[brkRk] || {};
+          const rScore = getMemberRoundScore(curMember, brkRk);
+          const fmtScore = p => (p && p.h !== '' && p.h !== null && p.h !== undefined && p.a !== '' && p.a !== null && p.a !== undefined) ? `${p.h}-${p.a}` : '—';
+          const bRows = matches.map(match => {
+            const p = curMember.picks && curMember.picks[brkRk] && curMember.picks[brkRk][match.id];
+            const off = official[match.id];
+            const hasOff = off && off.h !== null && off.a !== null && off.h !== undefined && off.a !== undefined;
+            const ev = evaluatePick(p, off, match);
+            const ptCls = ev.status === 'pending'
+              ? 'text-slate-400'
+              : ev.status === 'exact'
+                ? 'bg-emerald-700 text-white font-extrabold'
+                : ev.pts >= 3
+                  ? 'bg-emerald-200 text-emerald-950 font-bold'
+                  : ev.pts >= 1
+                    ? 'bg-amber-100 text-amber-900 font-semibold'
+                    : 'bg-rose-50 text-rose-700 font-semibold';
+            return `
+              <tr class="border-t border-slate-100 hover:bg-slate-50/70">
+                <td class="px-3 py-2 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5">
+                    ${teamBadge(match.home, 'w-5 h-5')}
+                    <span class="text-xs font-bold text-slate-800">${TEAM_ABBR[match.home] || match.home}</span>
+                    <span class="px-1.5 py-0.5 rounded ${hasOff ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-600'} text-[10px] font-extrabold tabular-nums">${hasOff ? `${off.h}-${off.a}` : 'vs'}</span>
+                    <span class="text-xs font-bold text-slate-800">${TEAM_ABBR[match.away] || match.away}</span>
+                    ${teamBadge(match.away, 'w-5 h-5')}
+                  </div>
+                </td>
+                <td class="px-3 py-2 text-center text-xs font-extrabold text-slate-900 tabular-nums whitespace-nowrap">${fmtScore(p)}</td>
+                <td class="px-3 py-2 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[11px] tabular-nums ${ptCls}">${ev.status === 'pending' ? '–' : ev.pts}</span></td>
+                <td class="px-3 py-2 text-center text-[11px] text-slate-600 whitespace-nowrap">${ev.status === 'pending' ? 'Pendiente' : escapeHtml(ev.detail || 'Sin aciertos')}</td>
+              </tr>
+            `;
+          }).join('');
+
+          const roundTitle = ({ 'CF_I': 'CF Ida', 'CF_V': 'CF Vuelta', 'SF_I': 'SF Ida', 'SF_V': 'SF Vuelta', 'F_I': 'Final Ida', 'F_V': 'Final Vuelta' })[brkRk] || `Jornada ${brkRk}`;
+          brkWrap.innerHTML = `
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+              <div class="bg-amber-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold">${escapeHtml(curMember.name)} — ${roundTitle}</div>
+                  <div class="text-[10px] text-amber-100">Exactos en la jornada: ${rScore.exacts} · Acumulado torneo: ${curRow.total} pts (${curRow.exactos} exactos)</div>
+                </div>
+                <div class="px-3 py-1 rounded-xl bg-slate-950/30 text-sm font-black tabular-nums">${rScore.pts} pts</div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead class="bg-slate-100 text-[10px] font-extrabold uppercase text-slate-600">
+                    <tr>
+                      <th class="px-3 py-2 text-left">Partido</th>
+                      <th class="px-3 py-2 text-center">Pronóstico</th>
+                      <th class="px-3 py-2 text-center">Pts</th>
+                      <th class="px-3 py-2 text-center">Desglose</th>
+                    </tr>
+                  </thead>
+                  <tbody>${bRows || '<tr><td colspan="4" class="p-4 text-center text-slate-500">Sin partidos cargados en esta fase.</td></tr>'}</tbody>
+                  <tfoot class="bg-slate-50 border-t-2 border-slate-200 text-xs font-extrabold">
+                    <tr>
+                      <td class="px-3 py-2 text-slate-600">Total ${roundTitle}</td>
+                      <td class="px-3 py-2 text-center text-[10px] text-slate-500">${rScore.played} / ${matches.length} jugados</td>
+                      <td class="px-3 py-2 text-center text-emerald-800 tabular-nums">${rScore.pts} pts</td>
+                      <td class="px-3 py-2 text-center text-amber-700">${rScore.exacts} exacto(s)</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+      }
 
       if (chartB) chartB.destroy();
       chartB = new Chart(document.getElementById('chartLigaB').getContext('2d'), {
@@ -3538,9 +4122,10 @@
             ${ev.status !== 'pending' ? `<div class="text-[9px] opacity-85">${ev.pts}p</div>` : ''}
           </td>`;
         }).join('');
+        const isMeM = authedMemberId && m.id === authedMemberId;
         return `
-          <tr class="border-t border-slate-200 hover:bg-slate-50">
-            <td class="px-3 py-2 text-xs font-bold text-slate-900 whitespace-nowrap sticky left-0 bg-white z-10 border-r border-slate-200">${escapeHtml(m.name)}</td>
+          <tr class="border-t border-slate-200 ${isMeM ? 'bg-sky-50/70' : 'hover:bg-slate-50'}">
+            <td class="px-3 py-2 text-xs font-bold text-slate-900 whitespace-nowrap sticky left-0 ${isMeM ? 'bg-sky-50 border-l-4 border-l-sky-500' : 'bg-white'} z-10 border-r border-slate-200">${escapeHtml(m.name)}${isMeM ? ` <span class="ml-1 px-1.5 py-0.5 rounded-full bg-sky-600 text-white text-[9px] font-extrabold uppercase">Tú</span>` : ''}</td>
             ${cells}
             <td class="px-3 py-2 text-center border-l border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-900">${sum}</td>
           </tr>
@@ -3716,7 +4301,15 @@
         btn.addEventListener('click', e => {
           const m = state.members.find(x => x.id === e.currentTarget.dataset.moveId);
           if (m) {
-            m.league = m.league === 'A' ? 'B' : 'A';
+            const target = m.league === 'A' ? 'B' : 'A';
+            if (target === 'A' && m.active) {
+              const aCount = state.members.filter(x => x.league === 'A' && x.active).length;
+              if (aCount >= 18) {
+                const ok = confirm(`Liga A ya tiene ${aCount} integrantes activos (el estándar es exactamente 18).\n\n¿Seguro que quieres mover a "${m.name}" a Liga A (caso especial de expansión)?`);
+                if (!ok) return;
+              }
+            }
+            m.league = target;
             m.tag = '';
             saveState(); renderAdmin(); renderKPIs(); populatePickPlayers();
             showToast(`${m.name} movido a Liga ${m.league}.`);
@@ -3727,6 +4320,13 @@
         btn.addEventListener('click', e => {
           const m = state.members.find(x => x.id === e.currentTarget.dataset.toggleActive);
           if (m) {
+            if (!m.active && m.league === 'A') {
+              const aCount = state.members.filter(x => x.league === 'A' && x.active).length;
+              if (aCount >= 18) {
+                const ok = confirm(`Liga A ya tiene ${aCount} integrantes activos (el estándar es exactamente 18).\n\n¿Seguro que quieres reactivar a "${m.name}" en Liga A?`);
+                if (!ok) return;
+              }
+            }
             m.active = !m.active;
             saveState(); renderAdmin(); renderKPIs(); populatePickPlayers();
             showToast(`${m.name} marcado como ${m.active ? 'Activo' : 'Baja'}.`);
@@ -3737,12 +4337,15 @@
         btn.addEventListener('click', e => {
           const id = e.currentTarget.dataset.delId;
           const m = state.members.find(x => x.id === id);
+          if (!confirm(`¿Eliminar permanentemente a "${m ? m.name : 'este miembro'}" y sus ajustes? Esta acción no se puede deshacer.`)) return;
           state.members = state.members.filter(x => x.id !== id);
           state.adjustments = state.adjustments.filter(a => a.memberId !== id);
           saveState(); renderAdmin(); renderKPIs(); populatePickPlayers();
           if (m) showToast(`${m.name} eliminado.`);
         });
       });
+
+      updateAdminValidationBadges();
 
       // H2H Editor (Liga A)
       const drk = document.getElementById('adminDuelRound').value;
@@ -3907,7 +4510,8 @@
     document.getElementById('btnGenerateFullDuels').addEventListener('click', () => {
       const aIds = state.members.filter(m => m.league === 'A' && m.active).map(m => m.id);
       if (aIds.length < 2) return showToast('Se necesitan al menos 2 jugadores en Liga A.', 'warn');
-      if (!confirm('¿Sortear un nuevo rol todos contra todos para J1–J17 en Liga A? Esto reemplazará los cruces actuales.')) return;
+      const warn18 = aIds.length !== 18 ? `\n\n⚠ OJO: Liga A tiene ${aIds.length} jugadores (el estándar son 18).` : '';
+      if (!confirm(`¿Sortear un nuevo rol todos contra todos para J1–J17 en Liga A? Esto reemplazará los cruces actuales.${warn18}`)) return;
       state.duels = generateRoundRobinDuels(aIds, true);
       saveState();
       renderAdmin();
@@ -3940,6 +4544,7 @@
 
     document.getElementById('btnClearResults').addEventListener('click', () => {
       const rk = document.getElementById('adminRound').value;
+      if (!confirm(`¿Borrar todos los resultados oficiales capturados en la jornada/fase ${rk}?`)) return;
       state.officialResults[rk] = {};
       saveState(); renderAdmin(); renderKPIs();
       showToast('Resultados de la jornada limpiados.');
@@ -3949,7 +4554,14 @@
       const name = document.getElementById('newMemberName').value.trim();
       const league = document.getElementById('newMemberLeague').value;
       if (!name) return showToast('Escribe el nombre del nuevo miembro.', 'err');
-      const newPin = String(Math.floor(1000 + Math.random() * 9000)); state.members.push({ id: 'M-' + Date.now(), name, league, active: true, pin: newPin, tag: 'Nuevo', picks: {} });
+      if (league === 'A') {
+        const aCount = state.members.filter(x => x.league === 'A' && x.active).length;
+        if (aCount >= 18) {
+          const ok = confirm(`Liga A ya tiene ${aCount} integrantes activos (el estándar es exactamente 18).\n\n¿Seguro que quieres agregar a "${name}" en Liga A (expansión especial)?`);
+          if (!ok) return;
+        }
+      }
+      const newPin = String(Math.floor(1000 + Math.random() * 9000)); state.members.push({ id: 'M-' + Date.now(), name, league, active: true, pin: newPin, tag: '', picks: {} });
       document.getElementById('newMemberName').value = '';
       saveState(); renderAdmin(); renderKPIs(); populatePickPlayers();
       showToast(`${name} agregado a Liga ${league} (PIN: ${newPin}).`);
@@ -3979,8 +4591,13 @@
 
     document.getElementById('btnExportCSV_B').addEventListener('click', () => {
       const rows = computeLigaBStandings();
-      const lines = ['Lugar,Usuario,J1,J2,Liguilla,Ajuste,Total,Exactos'];
-      rows.forEach((r, i) => lines.push([i + 1, `"${r.name.replace(/"/g, '""')}"`, r.j1, r.j2, r.lig, r.adjPts, r.total, r.exactos].join(',')));
+      const regCols = REG_ROUNDS.map(rk => `J${rk}`);
+      const lines = [['Lugar', 'Usuario', ...regCols, 'Cuartos', 'Semifinales', 'Final', 'Ajuste', 'Total', 'Exactos', 'Resultado'].join(',')];
+      rows.forEach((r, i) => {
+        const regVals = REG_ROUNDS.map(rk => (r.byRound && r.byRound[rk]) || 0);
+        const res = (i + 1) <= 3 ? 'Ascenso a Liga A' : 'Se mantiene';
+        lines.push([i + 1, `"${r.name.replace(/"/g, '""')}"`, ...regVals, r.cf, r.sf, r.fin, r.adjPts, r.total, r.exactos, res].join(','));
+      });
       downloadFile('quiniela_liga_B_c2027.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
       showToast('Tabla Liga B exportada.');
     });
@@ -4011,8 +4628,45 @@
       e.target.value = '';
     });
 
+    document.getElementById('btnApplyPromoReleg').addEventListener('click', () => {
+      const standA = computeLigaAStandings();
+      const standB = computeLigaBStandings();
+      if (standA.length < 3 || standB.length < 3) {
+        return showToast('Se necesitan al menos 3 jugadores activos en cada liga.', 'warn');
+      }
+      const down = standA.slice(-3);
+      const up = standB.slice(0, 3);
+      const msg = [
+        '¿Aplicar ascensos y descensos según la tabla actual?',
+        '',
+        '↓ DESCIENDEN (Liga A → Liga B):',
+        ...down.map((r, i) => `  • #${standA.length - 2 + i} ${r.name}`),
+        '',
+        '↑ ASCIENDEN (Liga B → Liga A):',
+        ...up.map((r, i) => `  • #${i + 1} ${r.name}`),
+        '',
+        'Después de aplicar esto, recuerda limpiar el torneo y sortear el nuevo rol J1–J17.'
+      ].join('\n');
+      if (!confirm(msg)) return;
+      down.forEach(r => {
+        const mem = state.members.find(x => x.id === r.id);
+        if (mem) { mem.league = 'B'; mem.tag = ''; }
+      });
+      up.forEach(r => {
+        const mem = state.members.find(x => x.id === r.id);
+        if (mem) { mem.league = 'A'; mem.tag = ''; }
+      });
+      saveState(); renderKPIs(); renderAdmin(); populatePickPlayers();
+      showToast('Ascensos y descensos aplicados (3 ↑ / 3 ↓).');
+    });
+
     document.getElementById('btnResetPicksOnly').addEventListener('click', () => {
+      const ok = confirm('⚠️ ATENCIÓN: ¿Seguro que quieres reiniciar TODOS los pronósticos, resultados oficiales y ajustes?\n\nSe conservarán los miembros, sus PINs y las ligas. Antes de continuar se recomienda descargar un respaldo JSON.');
+      if (!ok) return;
+      const ok2 = confirm('Última confirmación: esta acción borra todas las quinielas vaciadas en este dispositivo (y al pulsar "Subir todo" también en Google Sheets). ¿Continuar?');
+      if (!ok2) return;
       state.members.forEach(m => { m.picks = {}; });
+      state.picks = {};
       state.officialResults = Object.fromEntries(ALL_ROUNDS.map(rk => [rk, {}]));
       state.adjustments = [];
       saveState(); renderKPIs(); renderAdmin(); loadDraftForSelection();
@@ -4108,6 +4762,7 @@
       cloudPullState(false);
     });
 
+    setInterval(refreshLiveCountdowns, 60000);
     // Init
     updateAuthUI();
     switchTab('picks');
